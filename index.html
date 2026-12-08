@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Batalla Cultural</title>
+  <title>Monitor Libertario</title>
   <!-- SheetJS para leer archivos Excel .xlsx / .xls directamente en el navegador -->
   <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
   <style>
@@ -231,7 +231,9 @@
 
     .search-home-wrap {
       display: flex;
-      justify-content: center;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
       margin-top: 10px;
     }
 
@@ -252,12 +254,24 @@
       gap: 12px;
       box-shadow: 0 8px 24px rgba(109, 40, 217, 0.45);
       transition: all 0.22s ease;
+      text-decoration: none;
     }
 
     .search-big-btn:hover {
       transform: translateY(-2px);
       background: linear-gradient(135deg, #7c3aed, #a855f7);
       box-shadow: 0 12px 30px rgba(168, 85, 247, 0.55);
+    }
+
+    .msg-big-btn {
+      background: linear-gradient(135deg, #9d174d, #db2777);
+      border-color: #f9a8d4;
+      box-shadow: 0 8px 24px rgba(219, 39, 119, 0.4);
+    }
+
+    .msg-big-btn:hover {
+      background: linear-gradient(135deg, #be185d, #ec4899);
+      box-shadow: 0 12px 30px rgba(236, 72, 153, 0.55);
     }
 
     /* List Screen */
@@ -579,6 +593,16 @@
     }
 
     @media (max-width: 600px) {
+      .categories-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+      .cat-btn {
+        padding: 18px 10px;
+      }
+      .cat-title {
+        font-size: 1.02rem;
+      }
       .list-item {
         flex-direction: column;
         align-items: flex-start;
@@ -598,8 +622,8 @@
   <!-- Encabezado con acceso administrador -->
   <header>
     <div class="brand" onclick="goHome()">
-      <div class="brand-icon">BC</div>
-      <h1>Batalla Cultural</h1>
+      <div class="brand-icon">ML</div>
+      <h1>Monitor Libertario</h1>
     </div>
 
     <div class="admin-controls">
@@ -623,14 +647,14 @@
     <!-- PANTALLA 1: INICIO -->
     <section id="screenHome" class="screen active">
       <div class="hero-box">
-        <h2>Batalla Cultural</h2>
+        <h2>Monitor Libertario</h2>
         <p>Seleccioná una categoría o buscá en toda la base de datos</p>
       </div>
 
       <div class="categories-grid">
-        <button class="cat-btn" onclick="openCategory('EXCELENCIA LLA')">
-          <span class="cat-title">EXCELENCIA LLA</span>
-          <span class="cat-badge" id="count-EXCELENCIA LLA">0 registros</span>
+        <button class="cat-btn" onclick="openCategory('DATOS(No Relatos)')">
+          <span class="cat-title">DATOS(No Relatos)</span>
+          <span class="cat-badge" id="count-DATOS(No Relatos)">0 registros</span>
         </button>
 
         <button class="cat-btn" onclick="openCategory('MAL KUKA')">
@@ -654,7 +678,7 @@
         </button>
       </div>
 
-      <!-- Botón aparte con lupa para búsqueda alfabética -->
+      <!-- Botón aparte con lupa para búsqueda alfabética y botón para enviar mensaje -->
       <div class="search-home-wrap">
         <button class="search-big-btn" onclick="openSearchScreen()">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -663,6 +687,10 @@
           </svg>
           Búsqueda Alfabética General
         </button>
+
+        <a href="https://forms.gle/menWdwBysatz5z3VA" target="_blank" rel="noopener noreferrer" class="search-big-btn msg-big-btn">
+          ✉️ Mandar Mensaje
+        </a>
       </div>
     </section>
 
@@ -746,12 +774,12 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    // Datos iniciales extraídos de BATALLA CULTURAL.xlsx
+    // Datos iniciales
     const INITIAL_DATA = [{"TIPO": "EXCELENCIA LLA", "TITULO": "REFORMA LABORAL", "SUBTITULO": "", "FUENTE": "CAFECONFELI", "PLATAFORMA": "INSTAGRAM", "FECHA": "2026-12-01", "LINK": "https://www.instagram.com/reel/DgdrZo4l8HV/?dmpr=MXAwODFrcDNtdzRyag=="}, {"TIPO": "MAL KUKA", "TITULO": "GASODUCTO", "SUBTITULO": "", "FUENTE": "CAFECONFELI", "PLATAFORMA": "INSTAGRAM", "FECHA": "2026-12-01", "LINK": "https://www.instagram.com/reel/DgbPMRBita0/?jplx=MWkzcDRucnkwbWpvOQ=="}, {"TIPO": "OTROS", "TITULO": "DEUDA TOTAL CONSOLIDADA", "SUBTITULO": "", "FUENTE": "INFOBAE", "PLATAFORMA": "WEB", "FECHA": "2026-05-03", "LINK": "https://www.infobae.com/economia/2026/05/03/cuanto-endeudaron-al-estado-los-ultimos-gobiernos-y-cual-es-el-saldo-parcial-de-la-gestion-milei/"}, {"TIPO": "INTERNACIONAL", "TITULO": "ESPAÑA", "SUBTITULO": "FAKE", "FUENTE": "MATECONMOTE", "PLATAFORMA": "YOUTUBE", "FECHA": "2026-12-01", "LINK": "https://youtube.com/shorts/4OtqsTDA-xA?si=QeIQTPF8X2fXQaOV"}, {"TIPO": "MAL KUKA", "TITULO": "UNIVERSITARIA CONTRA K", "SUBTITULO": "", "FUENTE": "AGARRA LA PALA", "PLATAFORMA": "X", "FECHA": "2026-12-01", "LINK": "https://x.com/agarra_pala/status/2128164795073577006/video/1?a=6jDOj1t8jdKmbwz6yrw&s=08"}, {"TIPO": "INTERNACIONAL", "TITULO": "ESPAÑA", "SUBTITULO": "GOLPE ESTADO", "FUENTE": "MATECONMOTE", "PLATAFORMA": "YOUTUBE", "FECHA": "2026-12-02", "LINK": "https://youtube.com/shorts/mqyvlor6UDk?si=4nBlAdahQuRkfsDL"}, {"TIPO": "EXCELENCIA LLA", "TITULO": "DEUDA TOTAL CONSOLIDADA", "SUBTITULO": "", "FUENTE": "INFOBAE", "PLATAFORMA": "WEB", "FECHA": "2026-05-03", "LINK": "https://www.infobae.com/economia/2026/05/03/cuanto-endeudaron-al-estado-los-ultimos-gobiernos-y-cual-es-el-saldo-parcial-de-la-gestion-milei/"}, {"TIPO": "MENTIRAS K", "TITULO": "CAUSA LIBRA", "SUBTITULO": "", "FUENTE": "LANACION", "PLATAFORMA": "WEB", "FECHA": "2026-10-23", "LINK": "https://www.lanacion.com.ar/politica/milei-hablo-tras-el-sobreseimiento-por-la-causa-libra-quien-me-compensa-por-un-ano-y-ocho-meses-de-nid23102026/"}, {"TIPO": "OTROS", "TITULO": "PICHETTO QUIERE AUMENTO", "SUBTITULO": "", "FUENTE": "MELENACRECIENTE", "PLATAFORMA": "TIKTOK", "FECHA": "2026-12-02", "LINK": "https://vt.tiktok.com/ZSsqGQS1D/"}, {"TIPO": "EXCELENCIA LLA", "TITULO": "NOTIRELAMPAGO", "SUBTITULO": "", "FUENTE": "MELENACRECIENTE", "PLATAFORMA": "TIKTOK", "FECHA": "2026-12-02", "LINK": "https://vt.tiktok.com/ZSsqGp2j2/"}, {"TIPO": "EXCELENCIA LLA", "TITULO": "NOTIRELAMPAGO", "SUBTITULO": "", "FUENTE": "MELENACRECIENTE", "PLATAFORMA": "FACEBOOK", "FECHA": "2026-12-02", "LINK": "https://www.facebook.com/reel/1687676676036548"}, {"TIPO": "MAL KUKA", "TITULO": "INSFRAN", "SUBTITULO": "", "FUENTE": "AGARRA LA PALA", "PLATAFORMA": "INSTAGRAM", "FECHA": "2026-12-02", "LINK": "https://www.instagram.com/reel/DgdnRqWjBkW/?lqvp=MWhyNTE1ZGZqeWxwZA=="}, {"TIPO": "EXCELENCIA LLA", "TITULO": "51 MILLONES U$S RIGI VACA M", "SUBTITULO": "", "FUENTE": "FACTOSCONADRIAN", "PLATAFORMA": "INSTAGRAM", "FECHA": "2026-11-30", "LINK": "https://www.instagram.com/reel/DgX4xwNR7rg/?avpt=MWlvYWN1eDIwaW1vbg=="}, {"TIPO": "MAL KUKA", "TITULO": "CORREO COMPRA", "SUBTITULO": "CONTRA GALPERIN", "FUENTE": "CARLOS DARIO322", "PLATAFORMA": "INSTAGRAM", "FECHA": "2026-11-29", "LINK": "https://www.instagram.com/reel/DgU11ctRlDl/?evlk=MXYwb3pxbjA0bWY2cg=="}, {"TIPO": "EXCELENCIA LLA", "TITULO": "GASODUCTO", "SUBTITULO": "", "FUENTE": "CAFECONFELI", "PLATAFORMA": "INSTAGRAM", "FECHA": "2026-12-01", "LINK": "https://www.instagram.com/reel/DgbPMRBita0/?jplx=MWkzcDRucnkwbWpvOQ=="}, {"TIPO": "MAL KUKA", "TITULO": "ZURDO SE FUE AL MASO", "SUBTITULO": "", "FUENTE": "URBANVLOGSTV", "PLATAFORMA": "INSTAGRAM", "FECHA": "2026-11-28", "LINK": "https://www.instagram.com/reel/DgRSLMhtg8G/?knvt=MWN1dTlzbjB3Mm1jcA=="}, {"TIPO": "EXCELENCIA LLA", "TITULO": "GARRAHAN", "SUBTITULO": "", "FUENTE": "RADARLIBERTARIO", "PLATAFORMA": "INSTAGRAM", "FECHA": "2026-11-27", "LINK": "https://www.instagram.com/reel/DgTK-16uXeO/?evlk=MW91YmpmcWp2bTlkdw=="}, {"TIPO": "MAL KUKA", "TITULO": "CASO GABRIELE SOL ROSS", "SUBTITULO": "", "FUENTE": "CARLOS DARIO322", "PLATAFORMA": "INSTAGRAM", "FECHA": "2026-11-26", "LINK": "https://www.instagram.com/reel/DgNGUIGRkGv/?bqrl=enNxNjY0ZWNwdjBm"}, {"TIPO": "EXCELENCIA LLA", "TITULO": "NOTIRELAMPAGO", "SUBTITULO": "", "FUENTE": "MELENACRECIENTE", "PLATAFORMA": "INSTAGRAM", "FECHA": "2026-11-14", "LINK": "https://www.instagram.com/reel/DfxmdsotNZs/?fqnt=MXYweGx6dm9rb3p4Nw=="}, {"TIPO": "MAL KUKA", "TITULO": "EXPRESIDENTE BCRA HABLA", "SUBTITULO": "", "FUENTE": "AGARRA LA PALA", "PLATAFORMA": "INSTAGRAM", "FECHA": "2026-09-27", "LINK": "https://www.instagram.com/reel/Ddy76EeDmk3/?bqrl=MWVoeXI0YnM3am1qZQ=="}, {"TIPO": "EXCELENCIA LLA", "TITULO": "BUENAS QUE NO CUENTAN", "SUBTITULO": "", "FUENTE": "BRUNO CORTINA IA", "PLATAFORMA": "INSTAGRAM", "FECHA": "2026-11-02", "LINK": "https://www.instagram.com/reel/DfQ3PqxAwwR/?cnvx=MTZzM3N2N3dtZDNoMw=="}, {"TIPO": "EXCELENCIA LLA", "TITULO": "RIGI SAN JUAN 50000 EMPLEOS", "SUBTITULO": "PROYECTO VICUÑA COBRE", "FUENTE": "TIEMPODESANJUAN", "PLATAFORMA": "WEB", "FECHA": "2026-06-15", "LINK": "https://www.tiempodesanjuan.com/economia/san-juan-necesitara-mas-de-50-000-trabajadores-para-la-mineria-del-cobre-cuales-son-los-perfiles-mas-buscados_1782743639"}, {"TIPO": "EXCELENCIA LLA", "TITULO": "1000 PUESTOS STELLANTIS", "SUBTITULO": "CORDOBA", "FUENTE": "DIARIOLAOPINION", "PLATAFORMA": "WEB", "FECHA": "2024-09-06", "LINK": "https://diariolaopinion.com.ar/nacionales/stellantis-invertira-385-millones-de-dolares-y-generara-mas-de-1000-puestos-de-trabajo-en-cordoba.htm"}, {"TIPO": "EXCELENCIA LLA", "TITULO": "25000 PUESTOS NEUQUEN", "SUBTITULO": "", "FUENTE": "RIONEGRO.COM.AR", "PLATAFORMA": "WEB", "FECHA": "2026-11-02", "LINK": "https://www.rionegro.com.ar/municipales/como-postularse-a-los-25-000-puestos-de-trabajo-del-parque-industrial-capital-de-neuquen-abrio-el-portal-de-empleo-4781705/?amp=1"}, {"TIPO": "MAL KUKA", "TITULO": "VENDE PATRIA BAEZ KRISTINA", "SUBTITULO": "", "FUENTE": "CAFECONFELI", "PLATAFORMA": "INSTAGRAM", "FECHA": "2026-11-29", "LINK": "https://www.instagram.com/reel/DgVu0vxxpe2/?bqrl=cnNtNm1sandkcmx3"}, {"TIPO": "EXCELENCIA LLA", "TITULO": "VENDEMOS PASTO AHORA", "SUBTITULO": "", "FUENTE": "ELDATOAGRO", "PLATAFORMA": "INSTAGRAM", "FECHA": "2026-12-01", "LINK": "https://www.instagram.com/reel/DgaNAopxAZh/?avpt=NnJsMjVwZ2VweGN3"}, {"TIPO": "MAL KUKA", "TITULO": "VENDE PATRIA DE MAXIMO", "SUBTITULO": "", "FUENTE": "INFOBAE", "PLATAFORMA": "INSTAGRAM", "FECHA": "2026-11-30", "LINK": "https://www.instagram.com/reel/DgYpQzaR9_K/?hvrq=aHkwYmpyZWYwaHho"}, {"TIPO": "EXCELENCIA LLA", "TITULO": "BAJO PRECIOS MAQUINARIAS", "SUBTITULO": "", "FUENTE": "AGARRA LA PALA", "PLATAFORMA": "INSTAGRAM", "FECHA": "2026-12-01", "LINK": "https://www.instagram.com/reel/DgabHsTgCIU/?cnvx=MWg0djdsaXlqNDlt"}, {"TIPO": "EXCELENCIA LLA", "TITULO": "DIPUTADOS Y SENADORES TRABAJAN", "SUBTITULO": "", "FUENTE": "AGARRA LA PALA", "PLATAFORMA": "INSTAGRAM", "FECHA": "2026-11-30", "LINK": "https://www.instagram.com/reel/DgXuBX2kVYX/?cnvx=cDJ0YjczZW5hbzJl"}, {"TIPO": "EXCELENCIA LLA", "TITULO": "ARGENTINA LNG (GAS VENDE)", "SUBTITULO": "", "FUENTE": "LLA-CRUZ DEL EJE", "PLATAFORMA": "INSTAGRAM", "FECHA": "2026-11-29", "LINK": "https://www.instagram.com/reel/DgVSDClsP5z/?evlk=MW5yczV4cWYxMmkyNA=="}, {"TIPO": "EXCELENCIA LLA", "TITULO": "NOTIRELAMPAGO", "SUBTITULO": "", "FUENTE": "MELENACRECIENTE", "PLATAFORMA": "INSTAGRAM", "FECHA": "2026-11-29", "LINK": "https://www.instagram.com/reel/DgVmhruhLru/?cnvx=OWdudDlpOHl1MjMx"}, {"TIPO": "EXCELENCIA LLA", "TITULO": "SUPERAVIT PRIMARIO Y FINANCIERO", "SUBTITULO": "", "FUENTE": "LANACION", "PLATAFORMA": "WEB", "FECHA": "2025-01-17", "LINK": "https://www.lanacion.com.ar/economia/el-gobierno-cerro-2024-con-superavit-financiero-por-primera-vez-en-16-anos-nid17012025/"}, {"TIPO": "EXCELENCIA LLA", "TITULO": "FICHA LIMPIA", "SUBTITULO": "", "FUENTE": "INFOBAE", "PLATAFORMA": "WEB", "FECHA": "2026-12-02", "LINK": "https://paginapolitica.com/frigerio-celebro-un-dia-historico-es-ley-la-ficha-limpia/"}, {"TIPO": "EXCELENCIA LLA", "TITULO": "YPF NUEVAS INVERSIONES", "SUBTITULO": "", "FUENTE": "TN", "PLATAFORMA": "WEB", "FECHA": "2026-11-30", "LINK": "https://tn.com.ar/politica/2026/11/30/milei-destaco-la-estabilidad-para-atraer-inversiones-y-lanzo-un-mensaje-electoral-se-acabo-el-combatiendo-el-capital/?outputType=amp"}, {"TIPO": "EXCELENCIA LLA", "TITULO": "ALGUNOS LOGROS", "SUBTITULO": "", "FUENTE": "SOFYY", "PLATAFORMA": "TIKTOK", "FECHA": "2025-12-31", "LINK": "https://vt.tiktok.com/ZSsbSfYcL/"}, {"TIPO": "EXCELENCIA LLA", "TITULO": "FIN DE PIQUETES", "SUBTITULO": "", "FUENTE": "RADIO MITRE", "PLATAFORMA": "WEB", "FECHA": "2026-01-16", "LINK": "https://radiomitre.cienradios.com/politica/patricia-bullrich-afirmo-que-argentina-termino-con-el-100-de-los-piquetes-ya-no-existe-es-el-piquete-violento-y-extorsivo-que-paralizaba-al-pais/"}, {"TIPO": "EXCELENCIA LLA", "TITULO": "FIN CEPO CAMBIARIO (DÓLAR IGUAL)", "SUBTITULO": "", "FUENTE": "CASAROSADA", "PLATAFORMA": "WEB", "FECHA": "2025-04-11", "LINK": "https://www.casarosada.gob.ar/informacion/discursos/50929-fin-del-cepo-cadena-nacional-del-presidente-javier-milei"}, {"TIPO": "EXCELENCIA LLA", "TITULO": "INFLACION BAJA", "SUBTITULO": "", "FUENTE": "ELPAIS", "PLATAFORMA": "WEB", "FECHA": "2026-09-11", "LINK": "https://elpais.com/argentina/2026-09-10/milei-celebra-el-dato-mas-bajo-de-inflacion-de-argentina-en-mas-de-un-ano-17-mensual-en-agosto.html?outputType=amp"}, {"TIPO": "EXCELENCIA LLA", "TITULO": "FEMICIDIOS MENOS SIN MINISTERIO", "SUBTITULO": "", "FUENTE": "CORTE SUPREMA", "PLATAFORMA": "WEB", "FECHA": "2026-05-29", "LINK": "https://www.csjn.gov.ar/novedades/detalle/13522"}];
 
-    const STORAGE_DATA_KEY = 'batalla_cultural_data_v2';
-    const STORAGE_PASS_KEY = 'batalla_cultural_admin_pass_v1';
-    const SESSION_AUTH_KEY = 'batalla_cultural_is_admin';
+    const STORAGE_DATA_KEY = 'monitor_libertario_data_v1';
+    const STORAGE_PASS_KEY = 'monitor_libertario_admin_pass_v1';
+    const SESSION_AUTH_KEY = 'monitor_libertario_is_admin';
 
     let appData = [];
     let isAdmin = false;
@@ -797,8 +825,11 @@
 
     // Normalización para comparar el nombre del botón con la Columna A (TIPO)
     function matchesCategory(rowTipo, buttonName) {
-      const t = (rowTipo || '').toString().trim().toUpperCase();
-      const b = (buttonName || '').toString().trim().toUpperCase();
+      const t = (rowTipo || '').toString().trim().toUpperCase().replace(/\s+/g, ' ');
+      const b = (buttonName || '').toString().trim().toUpperCase().replace(/\s+/g, ' ');
+      if (b === 'DATOS(NO RELATOS)') {
+        return t === 'DATOS(NO RELATOS)' || t === 'DATOS (NO RELATOS)' || t === 'EXCELENCIA LLA';
+      }
       if (b === 'MAL KUKA') {
         return t === 'MAL KUKA' || t === 'MAL K';
       }
@@ -809,7 +840,7 @@
     }
 
     function updateCategoryCounts() {
-      const cats = ['EXCELENCIA LLA', 'MAL KUKA', 'MENTIRA K', 'INTERNACIONAL', 'OTROS'];
+      const cats = ['DATOS(No Relatos)', 'MAL KUKA', 'MENTIRA K', 'INTERNACIONAL', 'OTROS'];
       cats.forEach(cat => {
         const count = appData.filter(row => matchesCategory(row.TIPO, cat)).length;
         const el = document.getElementById('count-' + cat);
@@ -910,7 +941,7 @@
         sortAsc = !sortAsc;
       } else {
         sortField = field;
-        sortAsc = field === 'TITULO'; // Título A-Z por defecto, Fecha más reciente por defecto
+        sortAsc = field === 'TITULO';
       }
       renderList();
     }
@@ -943,7 +974,6 @@
       if (currentMode === 'CATEGORY') {
         filtered = filtered.filter(row => matchesCategory(row.TIPO, selectedCategory));
       } else {
-        // Búsqueda alfabética en todos los datos del Excel
         if (selectedLetter) {
           filtered = filtered.filter(row => {
             const titulo = (row.TITULO || '').toString().trim().toUpperCase();
@@ -961,7 +991,6 @@
         }
       }
 
-      // Ordenar por TITULO o FECHA
       filtered.sort((a, b) => {
         const valA = (a[sortField] || '').toString().trim().toUpperCase();
         const valB = (b[sortField] || '').toString().trim().toUpperCase();
@@ -984,7 +1013,7 @@
             <div class="item-title">${escapeHtml(row.TITULO || 'Sin título')}</div>
             <div class="item-meta">
               <span>📅 ${escapeHtml(formatDisplayDate(row.FECHA))}</span>
-              ${currentMode === 'SEARCH' ? `<span class="tag-tipo">${escapeHtml(row.TIPO)}</span>` : ''}
+              ${currentMode === 'SEARCH' ? `<span class="tag-tipo">${escapeHtml(row.TIPO === 'EXCELENCIA LLA' ? 'DATOS(No Relatos)' : row.TIPO)}</span>` : ''}
             </div>
           </div>
           <div class="item-actions">
@@ -1006,7 +1035,10 @@
       container.innerHTML = `
         <div class="detail-grid">
           ${keys.map(key => {
-            const val = row[key];
+            let val = row[key];
+            if (key.toUpperCase() === 'TIPO' && (val || '').toUpperCase() === 'EXCELENCIA LLA') {
+              val = 'DATOS(No Relatos)';
+            }
             const isLink = key.toUpperCase() === 'LINK' && val;
             const displayVal = key.toUpperCase() === 'FECHA' ? formatDisplayDate(val) : (val || '—');
 
@@ -1124,7 +1156,6 @@
           const firstSheetName = workbook.SheetNames[0];
           const worksheet = workbook.Sheets[firstSheetName];
 
-          // Leer usando la primera fila como nombres de columna
           const rawRows = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
 
           if (!rawRows || rawRows.length === 0) {
