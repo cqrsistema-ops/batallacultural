@@ -6,6 +6,8 @@
   <title>Monitor Libertario</title>
   <!-- SheetJS para leer archivos Excel .xlsx / .xls directamente en el navegador -->
   <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+  <!-- Google Identity Services (opcional, por si configurás un Client ID de Google Cloud) -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
       --bg-deep: #18082c;
@@ -60,6 +62,7 @@
       align-items: center;
       gap: 12px;
       cursor: pointer;
+      user-select: none;
     }
 
     .brand-icon {
@@ -621,13 +624,13 @@
 
   <!-- Encabezado con acceso administrador -->
   <header>
-    <div class="brand" onclick="goHome()">
+    <div class="brand" onclick="handleBrandClick()">
       <div class="brand-icon">ML</div>
       <h1>Monitor Libertario</h1>
     </div>
 
     <div class="admin-controls">
-      <!-- Botón Actualizar: SOLO VISIBLE PARA EL ADMINISTRADOR -->
+      <!-- Botón Actualizar: SOLO VISIBLE PARA EL ADMINISTRADOR (df2606@gmail.com) -->
       <button id="btnActualizar" class="btn btn-update" style="display: none;" onclick="triggerExcelUpload()">
         Actualizar
       </button>
@@ -637,7 +640,8 @@
         Cambiar Clave
       </button>
 
-      <button id="btnAdminToggle" class="btn" onclick="handleAdminAuthClick()">
+      <!-- El botón Admin solo se muestra cuando se verifica el correo df2606@gmail.com -->
+      <button id="btnAdminToggle" class="btn" style="display: none;" onclick="handleAdminAuthClick()">
         🔒 Admin
       </button>
     </div>
@@ -734,7 +738,7 @@
       <div id="resultsList" class="results-list"></div>
     </section>
 
-    <!-- PANTALLA 3: DETALLE DE LA FILA ("VER") -->
+    <!-- PANTALLA 3: DETALLE DE LA FILA ("DETALLE") -->
     <section id="screenDetail" class="screen">
       <div class="top-bar">
         <button class="btn" onclick="backToList()">← Volver a la lista</button>
@@ -749,8 +753,10 @@
   <div id="adminModal" class="modal-backdrop">
     <div class="modal-box">
       <h3>Acceso Administrador</h3>
-      <p>Ingresá tu clave para habilitar el botón <strong>Actualizar</strong> y modificar los datos desde Excel.<br><small>(Clave inicial por defecto: <strong>1234</strong>)</small></p>
+      <p>Verificá tu cuenta de Gmail autorizada (<strong>df2606@gmail.com</strong>) y tu clave para habilitar el botón <strong>Actualizar</strong>.<br><small>(Clave inicial por defecto: <strong>1234</strong>)</small></p>
+      <input type="email" id="adminEmailInput" class="modal-input" placeholder="Correo Gmail autorizado..." />
       <input type="password" id="adminPassInput" class="modal-input" placeholder="Contraseña..." onkeydown="if(event.key==='Enter') submitAdminLogin()" />
+      <div id="googleBtnContainer" style="margin-bottom: 14px; display: flex; justify-content: center;"></div>
       <div class="modal-actions">
         <button class="btn" onclick="closeAdminModal()">Cancelar</button>
         <button class="btn btn-primary" onclick="submitAdminLogin()">Ingresar</button>
@@ -774,15 +780,25 @@
   <div id="toast" class="toast"></div>
 
   <script>
+    // Correo autorizado como administrador
+    const AUTHORIZED_GMAIL = 'df2606@gmail.com';
+    // Opcional: Si creás un Client ID en Google Cloud Console, pegalo acá para habilitar el login directo con Google
+    const GOOGLE_CLIENT_ID = '';
+
     // Datos iniciales
     const INITIAL_DATA = [{"TIPO": "EXCELENCIA LLA", "TITULO": "REFORMA LABORAL", "SUBTITULO": "", "FUENTE": "CAFECONFELI", "PLATAFORMA": "INSTAGRAM", "FECHA": "2026-12-01", "LINK": "https://www.instagram.com/reel/DgdrZo4l8HV/?dmpr=MXAwODFrcDNtdzRyag=="}, {"TIPO": "MAL KUKA", "TITULO": "GASODUCTO", "SUBTITULO": "", "FUENTE": "CAFECONFELI", "PLATAFORMA": "INSTAGRAM", "FECHA": "2026-12-01", "LINK": "https://www.instagram.com/reel/DgbPMRBita0/?jplx=MWkzcDRucnkwbWpvOQ=="}, {"TIPO": "OTROS", "TITULO": "DEUDA TOTAL CONSOLIDADA", "SUBTITULO": "", "FUENTE": "INFOBAE", "PLATAFORMA": "WEB", "FECHA": "2026-05-03", "LINK": "https://www.infobae.com/economia/2026/05/03/cuanto-endeudaron-al-estado-los-ultimos-gobiernos-y-cual-es-el-saldo-parcial-de-la-gestion-milei/"}, {"TIPO": "INTERNACIONAL", "TITULO": "ESPAÑA", "SUBTITULO": "FAKE", "FUENTE": "MATECONMOTE", "PLATAFORMA": "YOUTUBE", "FECHA": "2026-12-01", "LINK": "https://youtube.com/shorts/4OtqsTDA-xA?si=QeIQTPF8X2fXQaOV"}, {"TIPO": "MAL KUKA", "TITULO": "UNIVERSITARIA CONTRA K", "SUBTITULO": "", "FUENTE": "AGARRA LA PALA", "PLATAFORMA": "X", "FECHA": "2026-12-01", "LINK": "https://x.com/agarra_pala/status/2128164795073577006/video/1?a=6jDOj1t8jdKmbwz6yrw&s=08"}, {"TIPO": "INTERNACIONAL", "TITULO": "ESPAÑA", "SUBTITULO": "GOLPE ESTADO", "FUENTE": "MATECONMOTE", "PLATAFORMA": "YOUTUBE", "FECHA": "2026-12-02", "LINK": "https://youtube.com/shorts/mqyvlor6UDk?si=4nBlAdahQuRkfsDL"}, {"TIPO": "EXCELENCIA LLA", "TITULO": "DEUDA TOTAL CONSOLIDADA", "SUBTITULO": "", "FUENTE": "INFOBAE", "PLATAFORMA": "WEB", "FECHA": "2026-05-03", "LINK": "https://www.infobae.com/economia/2026/05/03/cuanto-endeudaron-al-estado-los-ultimos-gobiernos-y-cual-es-el-saldo-parcial-de-la-gestion-milei/"}, {"TIPO": "MENTIRAS K", "TITULO": "CAUSA LIBRA", "SUBTITULO": "", "FUENTE": "LANACION", "PLATAFORMA": "WEB", "FECHA": "2026-10-23", "LINK": "https://www.lanacion.com.ar/politica/milei-hablo-tras-el-sobreseimiento-por-la-causa-libra-quien-me-compensa-por-un-ano-y-ocho-meses-de-nid23102026/"}, {"TIPO": "OTROS", "TITULO": "PICHETTO QUIERE AUMENTO", "SUBTITULO": "", "FUENTE": "MELENACRECIENTE", "PLATAFORMA": "TIKTOK", "FECHA": "2026-12-02", "LINK": "https://vt.tiktok.com/ZSsqGQS1D/"}, {"TIPO": "EXCELENCIA LLA", "TITULO": "NOTIRELAMPAGO", "SUBTITULO": "", "FUENTE": "MELENACRECIENTE", "PLATAFORMA": "TIKTOK", "FECHA": "2026-12-02", "LINK": "https://vt.tiktok.com/ZSsqGp2j2/"}, {"TIPO": "EXCELENCIA LLA", "TITULO": "NOTIRELAMPAGO", "SUBTITULO": "", "FUENTE": "MELENACRECIENTE", "PLATAFORMA": "FACEBOOK", "FECHA": "2026-12-02", "LINK": "https://www.facebook.com/reel/1687676676036548"}, {"TIPO": "MAL KUKA", "TITULO": "INSFRAN", "SUBTITULO": "", "FUENTE": "AGARRA LA PALA", "PLATAFORMA": "INSTAGRAM", "FECHA": "2026-12-02", "LINK": "https://www.instagram.com/reel/DgdnRqWjBkW/?lqvp=MWhyNTE1ZGZqeWxwZA=="}, {"TIPO": "EXCELENCIA LLA", "TITULO": "51 MILLONES U$S RIGI VACA M", "SUBTITULO": "", "FUENTE": "FACTOSCONADRIAN", "PLATAFORMA": "INSTAGRAM", "FECHA": "2026-11-30", "LINK": "https://www.instagram.com/reel/DgX4xwNR7rg/?avpt=MWlvYWN1eDIwaW1vbg=="}, {"TIPO": "MAL KUKA", "TITULO": "CORREO COMPRA", "SUBTITULO": "CONTRA GALPERIN", "FUENTE": "CARLOS DARIO322", "PLATAFORMA": "INSTAGRAM", "FECHA": "2026-11-29", "LINK": "https://www.instagram.com/reel/DgU11ctRlDl/?evlk=MXYwb3pxbjA0bWY2cg=="}, {"TIPO": "EXCELENCIA LLA", "TITULO": "GASODUCTO", "SUBTITULO": "", "FUENTE": "CAFECONFELI", "PLATAFORMA": "INSTAGRAM", "FECHA": "2026-12-01", "LINK": "https://www.instagram.com/reel/DgbPMRBita0/?jplx=MWkzcDRucnkwbWpvOQ=="}, {"TIPO": "MAL KUKA", "TITULO": "ZURDO SE FUE AL MASO", "SUBTITULO": "", "FUENTE": "URBANVLOGSTV", "PLATAFORMA": "INSTAGRAM", "FECHA": "2026-11-28", "LINK": "https://www.instagram.com/reel/DgRSLMhtg8G/?knvt=MWN1dTlzbjB3Mm1jcA=="}, {"TIPO": "EXCELENCIA LLA", "TITULO": "GARRAHAN", "SUBTITULO": "", "FUENTE": "RADARLIBERTARIO", "PLATAFORMA": "INSTAGRAM", "FECHA": "2026-11-27", "LINK": "https://www.instagram.com/reel/DgTK-16uXeO/?evlk=MW91YmpmcWp2bTlkdw=="}, {"TIPO": "MAL KUKA", "TITULO": "CASO GABRIELE SOL ROSS", "SUBTITULO": "", "FUENTE": "CARLOS DARIO322", "PLATAFORMA": "INSTAGRAM", "FECHA": "2026-11-26", "LINK": "https://www.instagram.com/reel/DgNGUIGRkGv/?bqrl=enNxNjY0ZWNwdjBm"}, {"TIPO": "EXCELENCIA LLA", "TITULO": "NOTIRELAMPAGO", "SUBTITULO": "", "FUENTE": "MELENACRECIENTE", "PLATAFORMA": "INSTAGRAM", "FECHA": "2026-11-14", "LINK": "https://www.instagram.com/reel/DfxmdsotNZs/?fqnt=MXYweGx6dm9rb3p4Nw=="}, {"TIPO": "MAL KUKA", "TITULO": "EXPRESIDENTE BCRA HABLA", "SUBTITULO": "", "FUENTE": "AGARRA LA PALA", "PLATAFORMA": "INSTAGRAM", "FECHA": "2026-09-27", "LINK": "https://www.instagram.com/reel/Ddy76EeDmk3/?bqrl=MWVoeXI0YnM3am1qZQ=="}, {"TIPO": "EXCELENCIA LLA", "TITULO": "BUENAS QUE NO CUENTAN", "SUBTITULO": "", "FUENTE": "BRUNO CORTINA IA", "PLATAFORMA": "INSTAGRAM", "FECHA": "2026-11-02", "LINK": "https://www.instagram.com/reel/DfQ3PqxAwwR/?cnvx=MTZzM3N2N3dtZDNoMw=="}, {"TIPO": "EXCELENCIA LLA", "TITULO": "RIGI SAN JUAN 50000 EMPLEOS", "SUBTITULO": "PROYECTO VICUÑA COBRE", "FUENTE": "TIEMPODESANJUAN", "PLATAFORMA": "WEB", "FECHA": "2026-06-15", "LINK": "https://www.tiempodesanjuan.com/economia/san-juan-necesitara-mas-de-50-000-trabajadores-para-la-mineria-del-cobre-cuales-son-los-perfiles-mas-buscados_1782743639"}, {"TIPO": "EXCELENCIA LLA", "TITULO": "1000 PUESTOS STELLANTIS", "SUBTITULO": "CORDOBA", "FUENTE": "DIARIOLAOPINION", "PLATAFORMA": "WEB", "FECHA": "2024-09-06", "LINK": "https://diariolaopinion.com.ar/nacionales/stellantis-invertira-385-millones-de-dolares-y-generara-mas-de-1000-puestos-de-trabajo-en-cordoba.htm"}, {"TIPO": "EXCELENCIA LLA", "TITULO": "25000 PUESTOS NEUQUEN", "SUBTITULO": "", "FUENTE": "RIONEGRO.COM.AR", "PLATAFORMA": "WEB", "FECHA": "2026-11-02", "LINK": "https://www.rionegro.com.ar/municipales/como-postularse-a-los-25-000-puestos-de-trabajo-del-parque-industrial-capital-de-neuquen-abrio-el-portal-de-empleo-4781705/?amp=1"}, {"TIPO": "MAL KUKA", "TITULO": "VENDE PATRIA BAEZ KRISTINA", "SUBTITULO": "", "FUENTE": "CAFECONFELI", "PLATAFORMA": "INSTAGRAM", "FECHA": "2026-11-29", "LINK": "https://www.instagram.com/reel/DgVu0vxxpe2/?bqrl=cnNtNm1sandkcmx3"}, {"TIPO": "EXCELENCIA LLA", "TITULO": "VENDEMOS PASTO AHORA", "SUBTITULO": "", "FUENTE": "ELDATOAGRO", "PLATAFORMA": "INSTAGRAM", "FECHA": "2026-12-01", "LINK": "https://www.instagram.com/reel/DgaNAopxAZh/?avpt=NnJsMjVwZ2VweGN3"}, {"TIPO": "MAL KUKA", "TITULO": "VENDE PATRIA DE MAXIMO", "SUBTITULO": "", "FUENTE": "INFOBAE", "PLATAFORMA": "INSTAGRAM", "FECHA": "2026-11-30", "LINK": "https://www.instagram.com/reel/DgYpQzaR9_K/?hvrq=aHkwYmpyZWYwaHho"}, {"TIPO": "EXCELENCIA LLA", "TITULO": "BAJO PRECIOS MAQUINARIAS", "SUBTITULO": "", "FUENTE": "AGARRA LA PALA", "PLATAFORMA": "INSTAGRAM", "FECHA": "2026-12-01", "LINK": "https://www.instagram.com/reel/DgabHsTgCIU/?cnvx=MWg0djdsaXlqNDlt"}, {"TIPO": "EXCELENCIA LLA", "TITULO": "DIPUTADOS Y SENADORES TRABAJAN", "SUBTITULO": "", "FUENTE": "AGARRA LA PALA", "PLATAFORMA": "INSTAGRAM", "FECHA": "2026-11-30", "LINK": "https://www.instagram.com/reel/DgXuBX2kVYX/?cnvx=cDJ0YjczZW5hbzJl"}, {"TIPO": "EXCELENCIA LLA", "TITULO": "ARGENTINA LNG (GAS VENDE)", "SUBTITULO": "", "FUENTE": "LLA-CRUZ DEL EJE", "PLATAFORMA": "INSTAGRAM", "FECHA": "2026-11-29", "LINK": "https://www.instagram.com/reel/DgVSDClsP5z/?evlk=MW5yczV4cWYxMmkyNA=="}, {"TIPO": "EXCELENCIA LLA", "TITULO": "NOTIRELAMPAGO", "SUBTITULO": "", "FUENTE": "MELENACRECIENTE", "PLATAFORMA": "INSTAGRAM", "FECHA": "2026-11-29", "LINK": "https://www.instagram.com/reel/DgVmhruhLru/?cnvx=OWdudDlpOHl1MjMx"}, {"TIPO": "EXCELENCIA LLA", "TITULO": "SUPERAVIT PRIMARIO Y FINANCIERO", "SUBTITULO": "", "FUENTE": "LANACION", "PLATAFORMA": "WEB", "FECHA": "2025-01-17", "LINK": "https://www.lanacion.com.ar/economia/el-gobierno-cerro-2024-con-superavit-financiero-por-primera-vez-en-16-anos-nid17012025/"}, {"TIPO": "EXCELENCIA LLA", "TITULO": "FICHA LIMPIA", "SUBTITULO": "", "FUENTE": "INFOBAE", "PLATAFORMA": "WEB", "FECHA": "2026-12-02", "LINK": "https://paginapolitica.com/frigerio-celebro-un-dia-historico-es-ley-la-ficha-limpia/"}, {"TIPO": "EXCELENCIA LLA", "TITULO": "YPF NUEVAS INVERSIONES", "SUBTITULO": "", "FUENTE": "TN", "PLATAFORMA": "WEB", "FECHA": "2026-11-30", "LINK": "https://tn.com.ar/politica/2026/11/30/milei-destaco-la-estabilidad-para-atraer-inversiones-y-lanzo-un-mensaje-electoral-se-acabo-el-combatiendo-el-capital/?outputType=amp"}, {"TIPO": "EXCELENCIA LLA", "TITULO": "ALGUNOS LOGROS", "SUBTITULO": "", "FUENTE": "SOFYY", "PLATAFORMA": "TIKTOK", "FECHA": "2025-12-31", "LINK": "https://vt.tiktok.com/ZSsbSfYcL/"}, {"TIPO": "EXCELENCIA LLA", "TITULO": "FIN DE PIQUETES", "SUBTITULO": "", "FUENTE": "RADIO MITRE", "PLATAFORMA": "WEB", "FECHA": "2026-01-16", "LINK": "https://radiomitre.cienradios.com/politica/patricia-bullrich-afirmo-que-argentina-termino-con-el-100-de-los-piquetes-ya-no-existe-es-el-piquete-violento-y-extorsivo-que-paralizaba-al-pais/"}, {"TIPO": "EXCELENCIA LLA", "TITULO": "FIN CEPO CAMBIARIO (DÓLAR IGUAL)", "SUBTITULO": "", "FUENTE": "CASAROSADA", "PLATAFORMA": "WEB", "FECHA": "2025-04-11", "LINK": "https://www.casarosada.gob.ar/informacion/discursos/50929-fin-del-cepo-cadena-nacional-del-presidente-javier-milei"}, {"TIPO": "EXCELENCIA LLA", "TITULO": "INFLACION BAJA", "SUBTITULO": "", "FUENTE": "ELPAIS", "PLATAFORMA": "WEB", "FECHA": "2026-09-11", "LINK": "https://elpais.com/argentina/2026-09-10/milei-celebra-el-dato-mas-bajo-de-inflacion-de-argentina-en-mas-de-un-ano-17-mensual-en-agosto.html?outputType=amp"}, {"TIPO": "EXCELENCIA LLA", "TITULO": "FEMICIDIOS MENOS SIN MINISTERIO", "SUBTITULO": "", "FUENTE": "CORTE SUPREMA", "PLATAFORMA": "WEB", "FECHA": "2026-05-29", "LINK": "https://www.csjn.gov.ar/novedades/detalle/13522"}];
 
     const STORAGE_DATA_KEY = 'monitor_libertario_data_v1';
     const STORAGE_PASS_KEY = 'monitor_libertario_admin_pass_v1';
+    const STORAGE_VERIFIED_GMAIL_KEY = 'monitor_libertario_verified_gmail';
     const SESSION_AUTH_KEY = 'monitor_libertario_is_admin';
 
     let appData = [];
     let isAdmin = false;
+    let isAuthorizedGmail = false;
+    let brandTapCount = 0;
+    let brandTapTimer = null;
+
     let currentMode = 'CATEGORY'; // 'CATEGORY' o 'SEARCH'
     let selectedCategory = '';
     let searchText = '';
@@ -807,10 +823,66 @@
         localStorage.setItem(STORAGE_PASS_KEY, '1234');
       }
 
-      isAdmin = sessionStorage.getItem(SESSION_AUTH_KEY) === 'true';
+      // Verificar si se abrió con el parámetro ?admin=df2606@gmail.com o si ya fue validado en este navegador
+      const urlParams = new URLSearchParams(window.location.search);
+      const paramAdmin = (urlParams.get('admin') || '').trim().toLowerCase();
+      if (paramAdmin === AUTHORIZED_GMAIL) {
+        localStorage.setItem(STORAGE_VERIFIED_GMAIL_KEY, AUTHORIZED_GMAIL);
+      }
+
+      isAuthorizedGmail = (localStorage.getItem(STORAGE_VERIFIED_GMAIL_KEY) || '').toLowerCase() === AUTHORIZED_GMAIL;
+      isAdmin = isAuthorizedGmail && (sessionStorage.getItem(SESSION_AUTH_KEY) === 'true');
+
       updateAdminUI();
       updateCategoryCounts();
       buildAlphabetBar();
+      initGoogleIdentity();
+    }
+
+    function initGoogleIdentity() {
+      if (!GOOGLE_CLIENT_ID || typeof google === 'undefined' || !google.accounts) return;
+      google.accounts.id.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: handleGoogleCredentialResponse,
+        auto_select: true
+      });
+      google.accounts.id.prompt();
+      const container = document.getElementById('googleBtnContainer');
+      if (container) {
+        google.accounts.id.renderButton(container, { theme: 'outline', size: 'large' });
+      }
+    }
+
+    function handleGoogleCredentialResponse(response) {
+      try {
+        const payload = JSON.parse(atob(response.credential.split('.')[1]));
+        const email = (payload.email || '').trim().toLowerCase();
+        if (email === AUTHORIZED_GMAIL && payload.email_verified) {
+          localStorage.setItem(STORAGE_VERIFIED_GMAIL_KEY, AUTHORIZED_GMAIL);
+          isAuthorizedGmail = true;
+          isAdmin = true;
+          sessionStorage.setItem(SESSION_AUTH_KEY, 'true');
+          closeAdminModal();
+          updateAdminUI();
+          showToast('Verificado con Gmail: ' + AUTHORIZED_GMAIL);
+        } else {
+          showToast('Acceso denegado: cuenta no autorizada', true);
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    // 5 toques rápidos en "Monitor Libertario" despliegan el acceso si el botón Admin está oculto
+    function handleBrandClick() {
+      goHome();
+      brandTapCount++;
+      clearTimeout(brandTapTimer);
+      brandTapTimer = setTimeout(() => { brandTapCount = 0; }, 1800);
+      if (brandTapCount >= 5) {
+        brandTapCount = 0;
+        openAdminLoginModal();
+      }
     }
 
     function showToast(msg, isError = false) {
@@ -1017,14 +1089,14 @@
             </div>
           </div>
           <div class="item-actions">
-            ${row.LINK ? `<a href="${escapeAttr(row.LINK)}" target="_blank" rel="noopener noreferrer" class="btn btn-link">Link ↗</a>` : ''}
-            <button class="btn btn-ver" onclick="openDetail(${row._idx})">Ver</button>
+            ${row.LINK ? `<a href="${escapeAttr(row.LINK)}" target="_blank" rel="noopener noreferrer" class="btn btn-link">Ver ↗</a>` : ''}
+            <button class="btn btn-ver" onclick="openDetail(${row._idx})">Detalle</button>
           </div>
         </div>
       `).join('');
     }
 
-    // Vista de detalle ("Ver") mostrando todos los datos de la fila elegida
+    // Vista de detalle ("Detalle") mostrando todos los datos de la fila elegida
     function openDetail(index) {
       const row = appData[index];
       if (!row) return;
@@ -1067,11 +1139,20 @@
       showScreen('screenDetail');
     }
 
-    // Autenticación de Administrador
+    // Autenticación de Administrador (solo visible si df2606@gmail.com está verificado)
     function updateAdminUI() {
       const btnActualizar = document.getElementById('btnActualizar');
       const btnChangePass = document.getElementById('btnChangePass');
       const btnAdminToggle = document.getElementById('btnAdminToggle');
+
+      if (!isAuthorizedGmail) {
+        btnAdminToggle.style.display = 'none';
+        btnActualizar.style.display = 'none';
+        btnChangePass.style.display = 'none';
+        return;
+      }
+
+      btnAdminToggle.style.display = 'inline-flex';
 
       if (isAdmin) {
         btnActualizar.style.display = 'inline-flex';
@@ -1086,6 +1167,19 @@
       }
     }
 
+    function openAdminLoginModal() {
+      document.getElementById('adminEmailInput').value = isAuthorizedGmail ? AUTHORIZED_GMAIL : '';
+      document.getElementById('adminPassInput').value = '';
+      document.getElementById('adminModal').classList.add('open');
+      setTimeout(() => {
+        if (isAuthorizedGmail) {
+          document.getElementById('adminPassInput').focus();
+        } else {
+          document.getElementById('adminEmailInput').focus();
+        }
+      }, 100);
+    }
+
     function handleAdminAuthClick() {
       if (isAdmin) {
         isAdmin = false;
@@ -1093,9 +1187,7 @@
         updateAdminUI();
         showToast('Sesión de administrador cerrada');
       } else {
-        document.getElementById('adminPassInput').value = '';
-        document.getElementById('adminModal').classList.add('open');
-        setTimeout(() => document.getElementById('adminPassInput').focus(), 100);
+        openAdminLoginModal();
       }
     }
 
@@ -1104,9 +1196,18 @@
     }
 
     function submitAdminLogin() {
+      const emailEntered = (document.getElementById('adminEmailInput').value || '').trim().toLowerCase();
       const entered = document.getElementById('adminPassInput').value;
       const savedPass = localStorage.getItem(STORAGE_PASS_KEY) || '1234';
+
+      if (emailEntered !== AUTHORIZED_GMAIL) {
+        showToast('Solo autorizado para ' + AUTHORIZED_GMAIL, true);
+        return;
+      }
+
       if (entered === savedPass) {
+        localStorage.setItem(STORAGE_VERIFIED_GMAIL_KEY, AUTHORIZED_GMAIL);
+        isAuthorizedGmail = true;
         isAdmin = true;
         sessionStorage.setItem(SESSION_AUTH_KEY, 'true');
         closeAdminModal();
@@ -1140,7 +1241,7 @@
 
     // Función "Actualizar": vuelve a leer la nueva planilla Excel
     function triggerExcelUpload() {
-      if (!isAdmin) return;
+      if (!isAdmin || !isAuthorizedGmail) return;
       document.getElementById('excelFileInput').click();
     }
 
